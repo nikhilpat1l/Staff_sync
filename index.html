@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Tracker - Complete System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f5f5f5;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f4ff;
+        }
+
+        .error-message,
+        .success-message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logout-btn {
+            background: #ff4757;
+        }
+
+        .logout-btn:hover {
+            background: #ff3838;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .search-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .filter-select {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .faculty-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .faculty-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .faculty-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-busy {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-lab {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-meeting {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .info-icon {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .contact-info {
+            border-top: 2px solid #f0f0f0;
+            padding-top: 15px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .faculty-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-box {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Student View Page -->
+    <div id="studentViewPage" class="page active">
+        <div class="header">
+            <h1>🎓 Faculty Tracker</h1>
+            <p>Find faculty members in real-time across campus</p>
+            <button class="nav-btn" onclick="showPage('loginPage')">👨‍🏫 Faculty Login</button>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search by name, building, or room..." onkeyup="filterFaculty()">
+                <select id="departmentFilter" class="filter-select" onchange="filterFaculty()">
+                    <option value="all">All Departments</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="Civil">Civil</option>
+                </select>
+                <select id="statusFilter" class="filter-select" onchange="filterFaculty()">
+                    <option value="all">All Status</option>
+                    <option value="Available">Available</option>
+                    <option value="In Class">In Class</option>
+                    <option value="In Office">In Office</option>
+                    <option value="In Lab">In Lab</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="stats-container" id="statsContainer"></div>
+        <div class="faculty-grid" id="facultyGrid"></div>
+    </div>
+
+    <!-- Login/Signup Page -->
+    <div id="loginPage" class="page">
+        <div class="container">
+            <div class="logo">
+                <h1>🎓 Faculty Tracker</h1>
+                <p>Login or Create Account</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="tab" onclick="switchAuthTab('signup')">Sign Up</button>
+            </div>
+
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password">
+                </div>
+                <button class="btn" onclick="handleLogin()">Login</button>
+                <button class="btn btn-secondary" onclick="showPage('studentViewPage')">← Back to Student View</button>
+
+                <div class="info-box">
+                    <strong>Note:</strong> Please create a new account using the Sign Up tab if you don't have credentials yet.
+                </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" style="display: none;">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" placeholder="Enter your full name">
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signupEmail" placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="signupPhone" placeholder="Enter your phone number">
+                </div>
+                <div class="input-group">
+                    <label>Department</label>
+                    <select id="signupDepartment">
+                        <option value="">Select Department</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Civil">Civil</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" placeholder="Create a password">
+                </div>
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="signupConfirmPassword" placeholder="Re-enter password">
+                </div>
+                <button class="btn" onclick="handleSignup()">Create Account</button>
+                <button class="btn btn-secondary" onclick="showPage('studentViewPage')">← Back to Student View</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Faculty Dashboard Page -->
+    <div id="dashboardPage" class="page">
+        <div class="container" style="max-width: 600px;">
+            <div class="dashboard-header">
+                <h2 id="userName">Welcome!</h2>
+                <p id="userDepartment"></p>
+            </div>
+
+            <div class="input-group">
+                <label>Current Status</label>
+                <select id="currentStatus">
+                    <option value="Available">Available</option>
+                    <option value="In Class">In Class</option>
+                    <option value="In Office">In Office</option>
+                    <option value="In Lab">In Lab</option>
+                    <option value="In Meeting">In Meeting</option>
+                    <option value="On Leave">On Leave</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Building</label>
+                <input type="text" id="building" placeholder="e.g., IT Block">
+            </div>
+
+            <div class="input-group">
+                <label>Floor</label>
+                <input type="text" id="floor" placeholder="e.g., 2nd Floor">
+            </div>
+
+            <div class="input-group">
+                <label>Room Number</label>
+                <input type="text" id="room" placeholder="e.g., Room 203">
+            </div>
+
+            <div class="input-group">
+                <label>Current Activity/Class</label>
+                <input type="text" id="activity" placeholder="e.g., Data Structures - CS201">
+            </div>
+
+            <div class="input-group">
+                <label>Time Slot</label>
+                <input type="text" id="timeSlot" placeholder="e.g., 10:00 AM - 11:00 AM">
+            </div>
+
+            <button class="btn" onclick="updateStatus()">Update Status</button>
+            <button class="btn logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        var users = [];
+
+        var currentUser = null;
+        var allFaculty = [];
+        var filteredFaculty = [];
+
+        window.onload = function() {
+            var savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+            }
+            loadFaculty();
+        };
+
+        function showPage(pageId) {
+            var pages = document.querySelectorAll('.page');
+            pages.forEach(function(page) {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+
+            if (pageId === 'studentViewPage') {
+                loadFaculty();
+            }
+        }
+
+        function switchAuthTab(tab) {
+            var loginForm = document.getElementById('loginForm');
+            var signupForm = document.getElementById('signupForm');
+            var tabs = document.querySelectorAll('.tab');
+
+            tabs.forEach(function(t) {
+                t.classList.remove('active');
+            });
+
+            if (tab === 'login') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                tabs[0].classList.add('active');
+            } else {
+                signupForm.style.display = 'block';
+                loginForm.style.display = 'none';
+                tabs[1].classList.add('active');
+            }
+        }
+
+        function handleLogin() {
+            var email = document.getElementById('loginEmail').value.trim();
+            var password = document.getElementById('loginPassword').value.trim();
+
+            if (!email || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            var user = users.find(function(u) {
+                return u.email === email && u.password === password;
+            });
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showSuccess('Login successful!');
+                setTimeout(function() {
+                    showDashboard();
+                }, 1000);
+            } else {
+                showError('Invalid email or password');
+            }
+        }
+
+        function handleSignup() {
+            var name = document.getElementById('signupName').value.trim();
+            var email = document.getElementById('signupEmail').value.trim();
+            var phone = document.getElementById('signupPhone').value.trim();
+            var department = document.getElementById('signupDepartment').value;
+            var password = document.getElementById('signupPassword').value.trim();
+            var confirmPassword = document.getElementById('signupConfirmPassword').value.trim();
+
+            if (!name || !email || !phone || !department || !password || !confirmPassword) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+
+            var existingUser = users.find(function(u) {
+                return u.email === email;
+            });
+
+            if (existingUser) {
+                showError('Email already registered');
+                return;
+            }
+
+            var newUser = {
+                email: email,
+                password: password,
+                name: name,
+                phone: phone,
+                department: department,
+                status: {
+                    currentStatus: 'Available',
+                    building: '',
+                    floor: '',
+                    room: '',
+                    activity: '',
+                    timeSlot: ''
+                },
+                lastUpdated: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            showSuccess('Account created successfully! Please login.');
+            
+            setTimeout(function() {
+                switchAuthTab('login');
+                document.getElementById('loginEmail').value = email;
+            }, 1500);
+        }
+
+        function showDashboard() {
+            showPage('dashboardPage');
+            document.getElementById('userName').textContent = 'Welcome, ' + currentUser.name + '!';
+            document.getElementById('userDepartment').textContent = currentUser.department;
+
+            document.getElementById('currentStatus').value = currentUser.status.currentStatus;
+            document.getElementById('building').value = currentUser.status.building;
+            document.getElementById('floor').value = currentUser.status.floor;
+            document.getElementById('room').value = currentUser.status.room;
+            document.getElementById('activity').value = currentUser.status.activity;
+            document.getElementById('timeSlot').value = currentUser.status.timeSlot;
+        }
+
+        function updateStatus() {
+            currentUser.status = {
+                currentStatus: document.getElementById('currentStatus').value,
+                building: document.getElementById('building').value,
+                floor: document.getElementById('floor').value,
+                room: document.getElementById('room').value,
+                activity: document.getElementById('activity').value,
+                timeSlot: document.getElementById('timeSlot').value
+            };
+            currentUser.lastUpdated = new Date().toISOString();
+
+            var userIndex = users.findIndex(function(u) {
+                return u.email === currentUser.email;
+            });
+
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+            }
+
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            alert('✅ Status updated successfully!');
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            showPage('studentViewPage');
+        }
+
+        function loadFaculty() {
+            allFaculty = users;
+            filteredFaculty = allFaculty;
+            displayStats();
+            displayFaculty();
+        }
+
+        function displayStats() {
+            var available = filteredFaculty.filter(function(f) {
+                return f.status.currentStatus === 'Available' || f.status.currentStatus === 'In Office';
+            }).length;
+
+            var html = '<div class="stat-card"><div class="stat-number">' + filteredFaculty.length + 
+                '</div><div class="stat-label">Total Faculty</div></div>';
+            html += '<div class="stat-card"><div class="stat-number" style="color: #28a745;">' + available + 
+                '</div><div class="stat-label">Available Now</div></div>';
+
+            document.getElementById('statsContainer').innerHTML = html;
+        }
+
+        function displayFaculty() {
+            var html = '';
+            filteredFaculty.forEach(function(faculty) {
+                var statusClass = getStatusClass(faculty.status.currentStatus);
+                html += '<div class="faculty-card">';
+                html += '<div class="card-header"><h3>' + faculty.name + '</h3><p>' + faculty.department + '</p></div>';
+                html += '<div class="card-body">';
+                html += '<span class="status-badge ' + statusClass + '">' + faculty.status.currentStatus + '</span>';
+                html += '<div class="info-row"><span class="info-icon">🏢</span><div><strong>' + faculty.status.building + 
+                    '</strong><br>' + faculty.status.floor + ' - ' + faculty.status.room + '</div></div>';
+                html += '<div class="info-row"><span class="info-icon">📚</span><div><strong>' + faculty.status.activity + 
+                    '</strong><br>' + faculty.status.timeSlot + '</div></div>';
+                html += '<div class="contact-info">📞 ' + faculty.phone + '<br>📧 ' + faculty.email + '</div>';
+                html += '</div></div>';
+            });
+            document.getElementById('facultyGrid').innerHTML = html;
+        }
+
+        function filterFaculty() {
+            var searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            var deptFilter = document.getElementById('departmentFilter').value;
+            var statusFilter = document.getElementById('statusFilter').value;
+
+            filteredFaculty = allFaculty.filter(function(faculty) {
+                var matchesSearch = faculty.name.toLowerCase().includes(searchTerm) ||
+                    faculty.status.building.toLowerCase().includes(searchTerm) ||
+                    faculty.status.room.toLowerCase().includes(searchTerm);
+                var matchesDept = deptFilter === 'all' || faculty.department === deptFilter;
+                var matchesStatus = statusFilter === 'all' || faculty.status.currentStatus === statusFilter;
+                return matchesSearch && matchesDept && matchesStatus;
+            });
+
+            displayStats();
+            displayFaculty();
+        }
+
+        function getStatusClass(status) {
+            if (status === 'Available' || status === 'In Office') return 'status-available';
+            if (status === 'In Class') return 'status-busy';
+            if (status === 'In Lab') return 'status-lab';
+            if (status === 'In Meeting') return 'status-meeting';
+            return 'status-available';
+        }
+
+        function showError(message) {
+            var errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(function() {
+                errorDiv.style.display = 'none';
+            }, 4000);
+        }
+
+        function showSuccess(message) {
+            var successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(function() {
+                successDiv.style.display = 'none';
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
